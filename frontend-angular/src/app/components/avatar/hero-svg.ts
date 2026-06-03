@@ -324,7 +324,7 @@ ${!fem
 <path d="M -78 -126 Q 0 -118,78 -130 Q 70 -114,0 -110 Q -70 -114,-78 -126 Z" fill="url(#bootGrad)"/>
 <path d="M -76 -125 Q 0 -119,76 -128" stroke="rgba(255,255,255,0.25)" stroke-width="2" fill="none" stroke-linecap="round"/>
 <ellipse cx="0" cy="-158" rx="28" ry="22" fill="url(#emblemGrad)" stroke="#9C5614" stroke-width="2.5"/>
-<text x="0" y="-150" text-anchor="middle" font-family="'Arial Black',sans-serif" font-size="24" font-weight="800" fill="#9C1E18" letter-spacing="2">AFT</text>
+<text x="0" y="-150" text-anchor="middle" font-family="'Arial Black',sans-serif" font-size="24" font-weight="800" fill="#9C1E18" letter-spacing="2">AI</text>
 <ellipse cx="-64" cy="-100" rx="8" ry="13" fill="url(#skinGrad)"/>
 <ellipse cx="64" cy="-100" rx="8" ry="13" fill="url(#skinGrad)"/>
 <ellipse cx="-64" cy="-98" rx="3" ry="6" fill="rgba(160,90,60,0.6)"/>

@@ -20,7 +20,7 @@ os.makedirs(os.path.dirname(settings.database_url.replace("sqlite:///", "")), ex
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="AI Company Avatar API", version="1.0.0")
+app = FastAPI(title="AI Avatar For Company API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,

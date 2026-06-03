@@ -1,4 +1,4 @@
-# AFT AI Company Avatar
+# AI Avatar For Company
 
 An internal AI-powered knowledge assistant for company employees. Ask questions about company policies, documents, and procedures — and get accurate, source-grounded answers. Supports voice input/output and multilingual Indian language TTS.
 
@@ -35,7 +35,7 @@ An internal AI-powered knowledge assistant for company employees. Ask questions 
 ## Project Structure
 
 ```
-AFT/
+ai-avatar-for-company/
 ├── backend-fastapi/
 │   ├── app/
 │   │   ├── auth/               # JWT auth, user model, role guards
@@ -82,8 +82,8 @@ AFT/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/aft-ai-avatar.git
-cd aft-ai-avatar
+git clone https://github.com/<your-username>/ai-avatar-for-company.git
+cd ai-avatar-for-company
 ```
 
 ### 2. Backend
