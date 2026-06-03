@@ -1,0 +1,40 @@
+# Environment
+backend-fastapi/.env
+!backend-fastapi/.env.example
+
+# Python
+backend-fastapi/venv/
+backend-fastapi/__pycache__/
+backend-fastapi/**/__pycache__/
+backend-fastapi/**/*.pyc
+backend-fastapi/**/*.pyo
+*.pyc
+
+# Runtime data
+backend-fastapi/sqlite_db/*.db
+backend-fastapi/chroma_db/*
+!backend-fastapi/chroma_db/.gitkeep
+
+# Uploads
+backend-fastapi/uploads/**/*
+!backend-fastapi/uploads/**/.gitkeep
+
+# Voice recordings
+backend-fastapi/voices/*.wav
+backend-fastapi/voices/*.mp3
+
+# Logs
+backend-fastapi/*.log
+*.log
+
+# Node
+node_modules/
+frontend-angular/node_modules/
+
+# Angular build
+frontend-angular/dist/
+frontend-angular/.angular/
+
+# OS
+.DS_Store
+Thumbs.db

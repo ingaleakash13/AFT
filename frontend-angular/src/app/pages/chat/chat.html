@@ -1,0 +1,337 @@
+<div class="chat-root" [ngClass]="sceneClass()" [style.background]="bgScene() === 'default' ? dayPalette[tweaks.timeOfDay] : null">
+
+  <!-- Animated background -->
+  <app-background-scene [scene]="bgScene()" />
+
+  <!-- Avatar stage -->
+  <div class="avatar-stage">
+    @if (tweaks.avatarMode === '3d') {
+      <app-avatar3d
+        [state]="avatarState()"
+        [customExpression]="effectiveExpression"
+        [customGesture]="effectiveGesture"
+        [gestureKey]="contextGestureKey()"
+        [energy]="tweaks.energy"
+        [currentWord]="currentWord()"
+        [avatarModel]="tweaks.character"
+      />
+    } @else {
+      <app-avatar
+        [state]="avatarState()"
+[outfit]="tweaks.outfit"
+        [customExpression]="effectiveExpression"
+        [customGesture]="effectiveGesture"
+        [mood]="tweaks.mood"
+        [energy]="tweaks.energy"
+        [props]="sceneProps()"
+        [flipX]="bgScene() === 'home'"
+      />
+    }
+  </div>
+
+  <!-- HUD: top-left menu -->
+  <button class="hud-btn hud-menu" (click)="sidebarOpen = !sidebarOpen" [class.active]="sidebarOpen">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <!-- HUD: top-right tweaks -->
+  <button class="hud-btn hud-tweaks" (click)="tweaksOpen = !tweaksOpen" [class.active]="tweaksOpen">
+    <mat-icon style="font-size:18px;width:18px;height:18px">tune</mat-icon>
+    <span>Tweaks</span>
+  </button>
+
+  <!-- Sidebar overlay -->
+  <div class="sidebar-backdrop" [class.visible]="sidebarOpen" (click)="sidebarOpen = false"></div>
+  <aside class="sidebar" [class.sidebar-open]="sidebarOpen">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon">
+          <mat-icon style="font-size:20px;width:20px;height:20px;color:white">smart_toy</mat-icon>
+        </div>
+        <span>AI Avatar</span>
+      </div>
+      <button class="sidebar-close" (click)="sidebarOpen = false">×</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item nav-item-active">
+        <mat-icon>chat</mat-icon> Chat
+      </a>
+      <a routerLink="/history" class="nav-item" (click)="sidebarOpen = false">
+        <mat-icon>history</mat-icon> History
+      </a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/upload" class="nav-item" (click)="sidebarOpen = false">
+          <mat-icon>upload_file</mat-icon> Upload Docs
+        </a>
+        <a routerLink="/dashboard" class="nav-item" (click)="sidebarOpen = false">
+          <mat-icon>dashboard</mat-icon> Dashboard
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">{{ auth.currentUser()?.full_name?.charAt(0) }}</div>
+      <div class="user-info">
+        <p class="user-name">{{ auth.currentUser()?.full_name }}</p>
+        <p class="user-role">{{ auth.currentUser()?.role }}</p>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Logout" class="logout-btn">
+        <mat-icon style="font-size:18px">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Chat drawer + toggle (message mode only) -->
+  @if (mode === 'message') {
+    <div class="chat-drawer" [class.chat-drawer-open]="chatOpen">
+
+      <div class="messages-area">
+        @for (msg of messages(); track $index) {
+          <div class="msg-row" [class.msg-row-user]="msg.role === 'user'">
+            <div class="msg-bubble" [class.msg-user]="msg.role === 'user'" [class.msg-bot]="msg.role === 'bot'">
+              <p>{{ msg.text }}</p>
+            </div>
+          </div>
+        }
+        @if (loading()) {
+          <div class="msg-row">
+            <div class="msg-bubble msg-bot msg-loading">
+              <mat-spinner diameter="14" />
+              <span>Thinking...</span>
+            </div>
+          </div>
+        }
+        <div #messagesEnd></div>
+      </div>
+
+      <div class="input-bar">
+        @if (avatarState() === 'speaking') {
+          <button mat-icon-button (click)="stopSpeaking()" matTooltip="Stop speaking" style="color:#F25548">
+            <mat-icon>stop_circle</mat-icon>
+          </button>
+        } @else {
+          <button mat-icon-button (click)="toggleMic()"
+            [style.color]="listening() ? '#F25548' : '#94a3b8'"
+            [matTooltip]="listening() ? 'Stop' : 'Voice input'">
+            <mat-icon>{{ listening() ? 'mic_off' : 'mic' }}</mat-icon>
+          </button>
+        }
+        <input
+          class="chat-input"
+          [(ngModel)]="question"
+          (keyup.enter)="send()"
+          placeholder="Ask about company policies, SOPs, procedures…"
+          [disabled]="loading()" />
+        <button mat-icon-button (click)="send()" [disabled]="!question.trim() || loading()" class="send-btn">
+          <mat-icon>send</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <button class="chat-toggle" (click)="chatOpen = !chatOpen" [class.chat-open]="chatOpen">
+      <mat-icon>{{ chatOpen ? 'keyboard_arrow_down' : 'chat_bubble_outline' }}</mat-icon>
+      <span>{{ chatOpen ? 'Hide chat' : 'Open chat' }}</span>
+    </button>
+  }
+
+  <!-- Talk mode mic FAB -->
+  @if (mode === 'talk') {
+    <div class="talk-mic-wrap">
+      @if (avatarState() === 'speaking') {
+        <button class="talk-stop-btn" (click)="stopSpeaking()">
+          <mat-icon>stop</mat-icon>
+        </button>
+        <span class="talk-mic-label">Tap to stop</span>
+      } @else {
+        <button class="talk-mic-btn" (click)="toggleMic()"
+          [class.talk-listening]="listening()"
+          [class.talk-thinking]="loading() || processing()">
+          <mat-icon>{{ (loading() || processing()) ? 'hourglass_empty' : 'mic' }}</mat-icon>
+        </button>
+        <span class="talk-mic-label">
+          {{ (loading() || processing()) ? 'Thinking…' : listening() ? 'Listening…' : 'Tap to speak' }}
+        </span>
+      }
+    </div>
+  }
+
+  <!-- Mode toggle (always visible) -->
+  <div class="mode-toggle-bar" [class.mode-bar-raised]="mode === 'message' && chatOpen">
+    <button class="mode-btn" [class.mode-btn-active]="mode === 'talk'" (click)="setMode('talk')">
+      <mat-icon>mic</mat-icon><span>Talk</span>
+    </button>
+    <button class="mode-btn" [class.mode-btn-active]="mode === 'message'" (click)="setMode('message')">
+      <mat-icon>chat_bubble_outline</mat-icon><span>Message</span>
+    </button>
+  </div>
+
+  <!-- Tweaks panel -->
+  @if (tweaksOpen) {
+    <div class="tweaks-panel" (click)="$event.stopPropagation()">
+      <div class="tp-header">
+        <span>Tweaks</span>
+        <button (click)="tweaksOpen = false">×</button>
+      </div>
+
+      <div class="tp-section">CHARACTER</div>
+
+      <div class="tp-row">
+        <label>Avatar</label>
+        <div class="tp-pills">
+          <button [class.tp-pill-active]="tweaks.avatarMode === '2d'" (click)="tweaks.avatarMode = '2d'">2D</button>
+          <button [class.tp-pill-active]="tweaks.avatarMode === '3d'" (click)="tweaks.avatarMode = '3d'">3D</button>
+        </div>
+      </div>
+
+      @if (tweaks.avatarMode === '3d') {
+        <div class="tp-row">
+          <label>Model</label>
+          <select [(ngModel)]="tweaks.character">
+            @for (c of characters; track c.file) {
+              <option [value]="c.file">{{ c.label }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <div class="tp-row">
+        <label>Outfit</label>
+        <select [(ngModel)]="tweaks.outfit">
+          @for (o of outfits; track o) { <option [value]="o">{{ o }}</option> }
+        </select>
+      </div>
+
+      <div class="tp-section">EXPRESSION</div>
+
+      <div class="tp-row">
+        <label>Face</label>
+        <select [(ngModel)]="tweaks.expression">
+          @for (e of expressions; track e) { <option [value]="e">{{ e }}</option> }
+        </select>
+      </div>
+
+      <div class="tp-row">
+        <label>Gesture</label>
+        <select [(ngModel)]="tweaks.gesture">
+          @for (g of gestures; track g) { <option [value]="g">{{ g }}</option> }
+        </select>
+      </div>
+
+      <div class="tp-section">MOOD</div>
+
+      <div class="tp-row">
+        <label>Personality</label>
+        <div class="tp-pills">
+          @for (m of moods; track m) {
+            <button [class.tp-pill-active]="tweaks.mood === m" (click)="tweaks.mood = m">{{ m }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="tp-section">ENERGY</div>
+
+      <div class="tp-row tp-row-slider">
+        <label>Motion intensity</label>
+        <div class="tp-slider-wrap">
+          <input type="range" min="0" max="2" step="0.05" [(ngModel)]="tweaks.energy"/>
+          <span>{{ tweaks.energy | number:'1.0-1' }}</span>
+        </div>
+      </div>
+
+      <div class="tp-section">SETTING</div>
+
+      <div class="tp-row">
+        <label>Time of day</label>
+        <div class="tp-pills">
+          @for (d of timesOfDay; track d) {
+            <button [class.tp-pill-active]="tweaks.timeOfDay === d" (click)="tweaks.timeOfDay = d">{{ d }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="tp-section">VOICE</div>
+
+      <div class="tp-row">
+        <label>Language</label>
+        <select [(ngModel)]="tweaks.language">
+          @for (l of languages; track l.code) {
+            <option [value]="l.code">{{ l.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="tp-row">
+        <label>Speaker</label>
+        <select [(ngModel)]="tweaks.speaker">
+          @for (s of voices(); track s.id) {
+            <option [value]="s.id">{{ s.label }}</option>
+          }
+        </select>
+      </div>
+
+      @for (v of voices(); track v.id) {
+        @if (v.type === 'cloned') {
+          <div class="tp-voice-item">
+            <span>{{ v.label }}</span>
+            <button class="tp-voice-del" (click)="deleteVoice(v.id)" matTooltip="Remove voice">×</button>
+          </div>
+        }
+      }
+
+      @if (!cloneOpen) {
+        <div class="tp-row">
+          <button class="tp-clone-btn" (click)="cloneOpen = true">
+            <mat-icon style="font-size:14px;width:14px;height:14px;vertical-align:middle">add</mat-icon>
+            Clone a voice
+          </button>
+        </div>
+      } @else {
+        <div class="tp-clone-panel">
+          <div class="tp-clone-rec-row">
+            @if (!cloneRecording()) {
+              <button class="tp-rec-btn" (click)="startRecording()">
+                <mat-icon>mic</mat-icon>
+                {{ hasRecording() ? 'Re-record' : 'Record' }}
+              </button>
+              @if (hasRecording()) {
+                <span class="tp-rec-status">{{ cloneRecordSeconds() }}s captured</span>
+              }
+            } @else {
+              <button class="tp-rec-btn tp-rec-live" (click)="stopRecording()">
+                <mat-icon>stop</mat-icon> {{ cloneRecordSeconds() }}s — stop
+              </button>
+            }
+          </div>
+          <input
+            class="tp-clone-name-input"
+            [(ngModel)]="cloneName"
+            placeholder="Voice name…" />
+          <div class="tp-clone-actions">
+            <button class="tp-save-btn" (click)="submitClone()"
+              [disabled]="!cloneName.trim() || !hasRecording()">Save</button>
+            <button class="tp-cancel-btn" (click)="cancelClone()">Cancel</button>
+          </div>
+        </div>
+      }
+
+      <div class="tp-row tp-row-slider">
+        <label>Pace</label>
+        <div class="tp-slider-wrap">
+          <input type="range" min="0.5" max="2" step="0.05" [(ngModel)]="tweaks.pace"/>
+          <span>{{ tweaks.pace | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="tp-row tp-row-slider">
+        <label>Pitch</label>
+        <div class="tp-slider-wrap">
+          <input type="range" min="-1" max="1" step="0.05" [(ngModel)]="tweaks.pitch"/>
+          <span>{{ tweaks.pitch | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

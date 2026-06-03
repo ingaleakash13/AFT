@@ -1,0 +1,34 @@
+<div class="av-shell" [class]="'av-' + state">
+
+  <div class="aura" [class]="'aura-' + state"></div>
+
+  @if (state === 'speaking') {
+    <div class="particles">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  }
+  @if (state === 'thinking') {
+    <div class="thought-dots">
+      <span></span><span></span><span></span>
+    </div>
+  }
+
+  <div #heroContainer class="av-hero" [style.transform]="flipX ? 'scaleX(-1)' : null"></div>
+
+  @if (state === 'speaking') {
+    <div class="waveform">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+  }
+
+  <div class="state-badge" [class]="'badge-' + state">
+    @switch (state) {
+      @case ('idle')     { <span>● Ready</span> }
+      @case ('thinking') { <span>⟳ Thinking...</span> }
+      @case ('speaking') { <span>♬ Speaking</span> }
+      @case ('greeting') { <span>👋 Hello!</span> }
+    }
+  </div>
+
+</div>

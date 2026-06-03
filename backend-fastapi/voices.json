@@ -1,0 +1,16 @@
+{
+  "voices": [
+    {
+      "id": "default",
+      "label": "Default (System)",
+      "reference_audio": null,
+      "type": "system"
+    },
+    {
+      "id": "akash_ingale",
+      "label": "Akash Ingale",
+      "reference_audio": "voices/akash_ingale.wav",
+      "type": "cloned"
+    }
+  ]
+}

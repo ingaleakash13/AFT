@@ -1,0 +1,46 @@
+<div class="min-h-screen bg-[#0f0f1a] p-6">
+  <div class="max-w-3xl mx-auto">
+    <div class="flex items-center justify-between mb-8">
+      <div class="flex items-center gap-4">
+        <a routerLink="/chat" mat-icon-button class="text-slate-400"><mat-icon>arrow_back</mat-icon></a>
+        <div>
+          <h1 class="text-2xl font-bold text-white">Query History</h1>
+          <p class="text-slate-400 text-sm">{{ items().length }} conversations</p>
+        </div>
+      </div>
+      @if (items().length) {
+        <button mat-stroked-button (click)="clear()" class="text-red-400 border-red-400">
+          <mat-icon>delete</mat-icon> Clear
+        </button>
+      }
+    </div>
+
+    @if (!items().length) {
+      <div class="text-center py-20 text-slate-600">
+        <mat-icon style="font-size:60px;width:60px;height:60px">chat_bubble_outline</mat-icon>
+        <p class="mt-4 text-lg">No history yet</p>
+        <a routerLink="/chat" class="text-purple-400 text-sm mt-2 block">Start a conversation →</a>
+      </div>
+    }
+
+    <div class="space-y-4">
+      @for (item of items(); track $index) {
+        <div class="bg-[#1a1a2e] rounded-xl p-5 border border-[#7c3aed22]">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-7 h-7 rounded-full bg-purple-600 flex items-center justify-center flex-shrink-0">
+              <mat-icon style="font-size:14px;width:14px;height:14px;color:white">person</mat-icon>
+            </div>
+            <p class="text-white font-medium text-sm">{{ item.question }}</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#7c3aed,#06b6d4)">
+              <mat-icon style="font-size:14px;width:14px;height:14px;color:white">smart_toy</mat-icon>
+            </div>
+            <p class="text-slate-400 text-sm leading-relaxed">{{ item.answer }}</p>
+          </div>
+          <p class="text-slate-600 text-xs mt-3 text-right">{{ item.time | date:'medium' }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

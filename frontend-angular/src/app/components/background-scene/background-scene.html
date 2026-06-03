@@ -1,0 +1,208 @@
+<div class="scene-wrap" [attr.data-scene]="scene">
+
+  <!-- BEACH -->
+  @if (scene === 'beach') {
+    <div class="beach">
+      <div class="sky"></div>
+      <div class="sun"><div class="sun-core"></div><div class="sun-glow"></div></div>
+      <div class="wave w1"></div>
+      <div class="wave w2"></div>
+      <div class="wave w3"></div>
+      <div class="sand"></div>
+      <div class="seagull s1"></div>
+      <div class="seagull s2"></div>
+    </div>
+  }
+
+  <!-- MOUNTAIN -->
+  @if (scene === 'mountain') {
+    <div class="mountain">
+      <div class="sky"></div>
+      <div class="cloud cl1"></div>
+      <div class="cloud cl2"></div>
+      <div class="cloud cl3"></div>
+      <div class="mtn back"></div>
+      <div class="mtn mid"></div>
+      <div class="mtn front"></div>
+      <div class="snow-wrap">
+        @for (p of dustParts; track p) {
+          <div class="snowflake" [style.left.%]="(p * 13) % 100" [style.animation-delay.s]="p * 0.4"></div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- HOSPITAL -->
+  @if (scene === 'hospital') {
+    <div class="hospital">
+      <div class="hosp-bg"></div>
+      <div class="cross-wrap"><div class="cross-v"></div><div class="cross-h"></div></div>
+      <div class="ecg-wrap">
+        <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+          <polyline class="ecg-line" points="0,30 60,30 75,10 85,50 95,10 110,30 180,30 195,10 205,50 215,10 230,30 300,30 315,10 325,50 335,10 350,30 400,30"/>
+        </svg>
+      </div>
+      <div class="hosp-window"></div>
+    </div>
+  }
+
+  <!-- OFFICE -->
+  @if (scene === 'office') {
+    <div class="office">
+      <div class="office-bg"></div>
+      <div class="win-grid">
+        @for (p of [0,1,2,3,4,5,6,7,8,9,10,11]; track p) {
+          <div class="win-cell" [style.animation-delay.s]="(p % 4) * 0.5"></div>
+        }
+      </div>
+      <div class="beam b1"></div>
+      <div class="beam b2"></div>
+    </div>
+  }
+
+  <!-- PARTY -->
+  @if (scene === 'party') {
+    <div class="party">
+      <div class="party-bg"></div>
+      @for (c of confetti; track c) {
+        <div class="confetti-piece"
+          [style.left.%]="(c * 4.17) % 100"
+          [style.background]="['#f87171','#facc15','#34d399','#60a5fa','#a78bfa','#fb923c'][c % 6]"
+          [style.animation-delay.s]="(c * 0.18) % 3"
+          [style.animation-duration.s]="2.5 + (c % 4) * 0.4"
+          [style.width.px]="8 + (c % 3) * 4"
+          [style.height.px]="6 + (c % 3) * 3">
+        </div>
+      }
+      <div class="balloon b1"></div>
+      <div class="balloon b2"></div>
+      <div class="balloon b3"></div>
+    </div>
+  }
+
+  <!-- EMERGENCY -->
+  @if (scene === 'emergency') {
+    <div class="emergency">
+      <div class="emg-bg"></div>
+      <div class="siren-left"></div>
+      <div class="siren-right"></div>
+      <div class="emg-lines">
+        @for (p of [0,1,2,3,4]; track p) {
+          <div class="emg-line" [style.top.%]="10 + p * 18" [style.animation-delay.s]="p * 0.3"></div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- TECH -->
+  @if (scene === 'tech') {
+    <div class="tech">
+      <div class="tech-bg"></div>
+      <div class="grid-overlay"></div>
+      @for (col of matrixCols; track col) {
+        <div class="matrix-col"
+          [style.left.%]="(col * 8.33) + 1"
+          [style.animation-delay.s]="col * 0.28"
+          [style.animation-duration.s]="2.2 + (col % 4) * 0.5">
+          <span>{{ ['01','10','00','11','10','01','11','00'][col % 8] }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- AIRPORT -->
+  @if (scene === 'airport') {
+    <div class="airport">
+      <div class="ap-sky"></div>
+      <div class="plane"></div>
+      <div class="cloud ap-cl1"></div>
+      <div class="cloud ap-cl2"></div>
+      <div class="runway">
+        @for (p of [0,1,2,3,4,5]; track p) {
+          <div class="runway-mark" [style.left.%]="10 + p * 14"></div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- RESTAURANT -->
+  @if (scene === 'restaurant') {
+    <div class="restaurant">
+      <div class="rest-bg"></div>
+      <div class="candle c1"><div class="flame"></div></div>
+      <div class="candle c2"><div class="flame"></div></div>
+      <div class="table-top"></div>
+      <div class="candle-glow g1"></div>
+      <div class="candle-glow g2"></div>
+    </div>
+  }
+
+  <!-- CLASSROOM -->
+  @if (scene === 'classroom') {
+    <div class="classroom">
+      <div class="cls-bg"></div>
+      <div class="board">
+        <div class="chalk-line l1"></div>
+        <div class="chalk-line l2"></div>
+        <div class="chalk-line l3"></div>
+      </div>
+      @for (p of dustParts; track p) {
+        <div class="chalk-dust" [style.left.%]="15 + (p * 11) % 70" [style.animation-delay.s]="p * 0.5"></div>
+      }
+    </div>
+  }
+
+  <!-- HOME -->
+  @if (scene === 'home') {
+    <div class="home">
+      <div class="home-wall"></div>
+      <div class="home-floor"></div>
+      <div class="tv-stand"></div>
+      <div class="home-tv"><div class="tv-screen"><div class="tv-scan"></div></div><div class="tv-glow"></div></div>
+      <div class="sofa-back"></div>
+      <div class="sofa-arm sa-left"></div>
+      <div class="sofa-arm sa-right"></div>
+      <div class="floor-lamp"><div class="fl-shade"></div><div class="fl-glow"></div></div>
+      <div class="side-table"></div>
+    </div>
+  }
+
+  <!-- WEDDING -->
+  @if (scene === 'wedding') {
+    <div class="wedding">
+      <div class="wed-sky"></div>
+      <div class="mandap-canopy"></div>
+      <div class="mandap-pillar mp1"></div>
+      <div class="mandap-pillar mp2"></div>
+      <div class="mandap-pillar mp3"></div>
+      <div class="mandap-pillar mp4"></div>
+      <div class="wed-garland wg1"></div>
+      <div class="wed-garland wg2"></div>
+      @for (p of dustParts; track p) {
+        <div class="wed-petal"
+          [style.left.%]="5 + (p * 12) % 90"
+          [style.animation-delay.s]="p * 0.7"
+          [style.animation-duration.s]="3 + (p % 3)">
+        </div>
+      }
+      <div class="diya dp1"><div class="d-flame"></div></div>
+      <div class="diya dp2"><div class="d-flame"></div></div>
+      <div class="diya dp3"><div class="d-flame"></div></div>
+      <div class="wed-floor"></div>
+    </div>
+  }
+
+  <!-- WELLNESS -->
+  @if (scene === 'wellness') {
+    <div class="wellness">
+      <div class="wl-bg"></div>
+      <div class="leaf l1"></div>
+      <div class="leaf l2"></div>
+      <div class="leaf l3"></div>
+      @for (p of dustParts; track p) {
+        <div class="petal" [style.left.%]="10 + (p * 11) % 80" [style.animation-delay.s]="p * 0.6" [style.animation-duration.s]="4 + (p % 3)"></div>
+      }
+    </div>
+  }
+
+</div>

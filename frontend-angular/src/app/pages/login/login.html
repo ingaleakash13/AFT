@@ -1,0 +1,39 @@
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#0f0f1a] via-[#1a1a2e] to-[#16213e]">
+  <mat-card class="w-full max-w-md p-8 rounded-2xl shadow-2xl" style="background:#1a1a2e;border:1px solid #7c3aed33">
+    <div class="flex flex-col items-center mb-8">
+      <div class="w-20 h-20 rounded-full flex items-center justify-center mb-4 shadow-lg"
+        style="background:linear-gradient(135deg,#7c3aed,#06b6d4)">
+        <mat-icon style="font-size:40px;width:40px;height:40px;color:white">smart_toy</mat-icon>
+      </div>
+      <h1 class="text-2xl font-bold text-white">AI Company Avatar</h1>
+      <p class="text-slate-400 text-sm mt-1">Your intelligent knowledge assistant</p>
+    </div>
+
+    <form (ngSubmit)="submit()">
+      <mat-form-field appearance="outline" class="w-full mb-2">
+        <mat-label>Email</mat-label>
+        <mat-icon matPrefix class="mr-2 text-slate-400">email</mat-icon>
+        <input matInput type="email" [(ngModel)]="email" name="email" required placeholder="you@company.com" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full mb-2">
+        <mat-label>Password</mat-label>
+        <mat-icon matPrefix class="mr-2 text-slate-400">lock</mat-icon>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" [(ngModel)]="password" name="password" required />
+        <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      @if (error()) {
+        <p class="text-red-400 text-sm mb-3 text-center">{{ error() }}</p>
+      }
+
+      <button mat-raised-button class="w-full h-12 text-base font-semibold mt-2" type="submit"
+        [disabled]="loading()" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white">
+        @if (loading()) { <mat-spinner diameter="20" style="display:inline-block;margin-right:8px" /> }
+        Sign In
+      </button>
+    </form>
+  </mat-card>
+</div>
