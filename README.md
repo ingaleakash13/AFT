@@ -156,6 +156,95 @@ Open `http://localhost:4200` in your browser.
 
 ---
 
+## How to Use
+
+### Step 1 — Register the first admin
+
+Once both servers are running, open `http://localhost:4200`.
+
+You will see the login screen. Before logging in, register your first user via the API (the registration endpoint is public):
+
+```bash
+curl -X POST http://localhost:8000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin@company.com", "full_name": "Your Name", "password": "yourpassword", "role": "employee"}'
+```
+
+Then promote that user to admin by opening the database and updating the role:
+
+```bash
+# Windows (SQLite CLI or any DB browser like DB Browser for SQLite)
+sqlite3 backend-fastapi/sqlite_db/app.db "UPDATE users SET role='admin' WHERE email='admin@company.com';"
+```
+
+> Alternatively, use [DB Browser for SQLite](https://sqlitebrowser.org/) to open `sqlite_db/app.db` and edit the `role` column visually.
+
+---
+
+### Step 2 — Log in
+
+Open `http://localhost:4200`, enter your email and password, and click **Sign In**.
+
+- Admins land on the **Dashboard** with access to document upload and management.
+- Employees land directly on the **Chat** page.
+
+---
+
+### Step 3 — Upload company documents (Admin only)
+
+Go to the **Upload** page from the sidebar.
+
+1. Select a file — supported formats: `.pdf`, `.docx`, `.xlsx`, `.xls`, `.csv`, `.txt`
+2. Enter a **Title** (e.g. "Leave Policy 2025")
+3. Choose a **Department** — `general` or `hr` (controls who can query it)
+4. Click **Upload**
+
+The document is automatically extracted, chunked, embedded, and stored in ChromaDB. It is immediately queryable.
+
+> Upload all relevant company documents before sharing access with employees.
+
+---
+
+### Step 4 — Ask questions (All users)
+
+Go to the **Chat** page.
+
+Type any question related to uploaded company documents:
+
+- *"What is the annual leave entitlement?"*
+- *"What is the process for applying for sick leave?"*
+- *"What are the office public holidays this year?"*
+
+The assistant answers strictly from the uploaded documents. If the information is not in the knowledge base, it responds:
+> *"I don't have information about that in the company knowledge base."*
+
+Each answer shows a **confidence score** and lists the **source documents** it drew from.
+
+---
+
+### Step 5 — Use voice features
+
+On the Chat page, click the **microphone** icon to speak your question instead of typing (requires `SARVAM_API_KEY`).
+
+The assistant's answer is also read aloud using text-to-speech. You can:
+- Switch between available **voices** in the voice selector
+- Change the **language** for TTS output (supports Indian languages via Sarvam AI)
+
+---
+
+### Step 6 — Clone a custom voice (Optional)
+
+To use a specific person's voice for TTS:
+
+1. Record a clear WAV audio sample (10–30 seconds, minimal background noise)
+2. Go to the voice settings in the app
+3. Upload the WAV file with a name (e.g. "Akash Ingale")
+4. Select that voice in the chat interface
+
+The voice is cloned locally using Chatterbox TTS — no audio data is sent to any external service.
+
+---
+
 ## API Overview
 
 ### Auth
