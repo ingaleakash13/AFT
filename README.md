@@ -156,6 +156,40 @@ Open `http://localhost:4200` in your browser.
 
 ---
 
+## Running on Localhost
+
+After completing setup, use these commands every time you want to start the project.
+
+**Terminal 1 — Backend**
+
+```bash
+cd backend-fastapi
+
+# Windows
+venv\Scripts\activate
+
+# macOS / Linux
+source venv/bin/activate
+
+uvicorn app.main:app --reload
+```
+
+Backend runs at: `http://localhost:8000`
+API docs (Swagger UI): `http://localhost:8000/docs`
+
+**Terminal 2 — Frontend**
+
+```bash
+cd frontend-angular
+ng serve
+```
+
+Frontend runs at: `http://localhost:4200`
+
+> Both servers must be running at the same time. The frontend proxies API calls to the backend via `proxy.conf.json`.
+
+---
+
 ## How to Use
 
 ### Step 1 — Register the first admin
